@@ -1,0 +1,39 @@
+server:
+  port: 8083
+
+renderer:
+  fail: false
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:exportdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: export-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+resilience4j:
+  retry:
+    instances:
+      mermaidRenderer:
+        maxAttempts: 2
+        waitDuration: 200ms
+  circuitbreaker:
+    instances:
+      mermaidRenderer:
+        slidingWindowSize: 4
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s

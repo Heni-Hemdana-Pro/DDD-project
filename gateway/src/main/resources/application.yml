@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # Routes les plus spécifiques en premier
+        - id: modeling-lint
+          uri: http://localhost:8082
+          predicates:
+            - Method=GET
+            - Path=/boards/*/lint
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: modelingCB
+                fallbackUri: forward:/fallback/modeling-service
+
+        - id: export-diagram
+          uri: http://localhost:8083
+          predicates:
+            - Method=GET
+            - Path=/boards/*/export
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: exportCB
+                fallbackUri: forward:/fallback/export-service
+
+        - id: board-api
+          uri: http://localhost:8081
+          predicates:
+            - Path=/boards,/boards/**,/sagas/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: boardCB
+                fallbackUri: forward:/fallback/board-service
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 4
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
