@@ -5,6 +5,27 @@ spring:
   cloud:
     gateway:
       routes:
+        - id: board-openapi
+          uri: http://localhost:8081
+          predicates:
+            - Path=/board/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: modeling-openapi
+          uri: http://localhost:8082
+          predicates:
+            - Path=/modeling/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: export-openapi
+          uri: http://localhost:8083
+          predicates:
+            - Path=/export/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+
         # Routes les plus spécifiques en premier
         - id: modeling-lint
           uri: http://localhost:8082
@@ -37,6 +58,19 @@ spring:
               args:
                 name: boardCB
                 fallbackUri: forward:/fallback/board-service
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Gateway
+        url: /v3/api-docs
+      - name: Board Service
+        url: /board/v3/api-docs
+      - name: Modeling Service
+        url: /modeling/v3/api-docs
+      - name: Export Service
+        url: /export/v3/api-docs
+    urls-primary-name: Gateway
 
 resilience4j:
   circuitbreaker:

@@ -5,6 +5,10 @@ import com.eventstorming.board.application.FinalizeBoardHandler;
 import com.eventstorming.board.application.FinalizeBoardProcess;
 import com.eventstorming.board.application.SagaRepository;
 import com.eventstorming.board.domain.Board;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
+@Tag(name = "Boards", description = "Create and manage event-storming boards.")
 public class BoardController {
 
     private final BoardCommandHandler commands;
@@ -38,6 +43,11 @@ public class BoardController {
     record LinkNotesRequest(String fromNoteId, String toNoteId) {}
 
     @PostMapping("/boards")
+    @Operation(summary = "Create a board")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Board created."),
+            @ApiResponse(responseCode = "400", description = "The board request is invalid.")
+    })
     @Transactional
     public ResponseEntity<Map<String, String>> create(@RequestBody CreateBoardRequest req) {
         Board board = commands.createBoard(req.name());
@@ -46,6 +56,11 @@ public class BoardController {
     }
 
     @PostMapping("/boards/{id}/notes")
+    @Operation(summary = "Add a note to a board")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Note created."),
+            @ApiResponse(responseCode = "400", description = "The note request is invalid.")
+    })
     @Transactional
     public ResponseEntity<Map<String, String>> addNote(@PathVariable String id, @RequestBody AddNoteRequest req) {
         String noteId = commands.addNote(id, req.kind(), req.text());
@@ -54,6 +69,11 @@ public class BoardController {
     }
 
     @PostMapping("/boards/{id}/links")
+    @Operation(summary = "Link two notes")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Notes linked."),
+            @ApiResponse(responseCode = "400", description = "The link request is invalid.")
+    })
     @Transactional
     public ResponseEntity<Map<String, String>> linkNotes(@PathVariable String id, @RequestBody LinkNotesRequest req) {
         commands.linkNotes(id, req.fromNoteId(), req.toNoteId());
@@ -62,6 +82,11 @@ public class BoardController {
     }
 
     @PostMapping("/boards/{id}/finalize")
+    @Operation(summary = "Finalize a board")
+    @ApiResponses({
+            @ApiResponse(responseCode = "202", description = "Board finalization started."),
+            @ApiResponse(responseCode = "409", description = "Board cannot be finalized in its current state.")
+    })
     @Transactional
     public ResponseEntity<Map<String, String>> finalizeBoard(@PathVariable String id) {
         String sagaId = finalizeBoard.start(id);
@@ -69,6 +94,11 @@ public class BoardController {
     }
 
     @GetMapping("/sagas/{id}")
+    @Operation(summary = "Get finalization status")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Finalization status returned."),
+            @ApiResponse(responseCode = "404", description = "Saga not found.")
+    })
     public ResponseEntity<Map<String, Object>> getSaga(@PathVariable String id) {
         return sagas.findById(id)
                 .map(this::toSagaResponse)

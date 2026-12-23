@@ -5,6 +5,8 @@ import com.eventstorming.board.application.EventPublisher;
 import com.eventstorming.board.application.FinalizeBoardHandler;
 import com.eventstorming.board.application.SagaRepository;
 import com.eventstorming.board.domain.BoardRepository;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -14,6 +16,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication(scanBasePackages = "com.eventstorming.board")
 @EntityScan("com.eventstorming.board.adapter.persistence")
 @EnableJpaRepositories("com.eventstorming.board.adapter.persistence")
+@OpenAPIDefinition(info = @Info(
+        title = "Board Service API",
+        version = "v1",
+        description = "Create event-storming boards, edit their notes and links, and finalize boards."
+))
 public class BoardApplication {
 
     public static void main(String[] args) {
