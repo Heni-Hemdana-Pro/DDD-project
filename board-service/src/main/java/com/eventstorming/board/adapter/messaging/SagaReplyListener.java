@@ -1,6 +1,8 @@
 package com.eventstorming.board.adapter.messaging;
 
 import com.eventstorming.board.application.FinalizeBoardHandler;
+import com.eventstorming.board.adapter.persistence.InboxMessageEntity;
+import com.eventstorming.board.adapter.persistence.SpringDataInboxRepository;
 import com.eventstorming.contracts.MessageEnvelope;
 import com.eventstorming.contracts.SagaMessages.ExportFailed;
 import com.eventstorming.contracts.SagaMessages.ExportGenerated;
@@ -15,10 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class SagaReplyListener {
 
     private final FinalizeBoardHandler finalizeBoard;
+    private final SpringDataInboxRepository inbox;
     private final ObjectMapper mapper;
 
-    public SagaReplyListener(FinalizeBoardHandler finalizeBoard, ObjectMapper mapper) {
+    public SagaReplyListener(FinalizeBoardHandler finalizeBoard,
+                             SpringDataInboxRepository inbox,
+                             ObjectMapper mapper) {
         this.finalizeBoard = finalizeBoard;
+        this.inbox = inbox;
         this.mapper = mapper;
     }
 
@@ -26,6 +32,10 @@ public class SagaReplyListener {
     @Transactional
     public void onReply(String rawMessage) throws Exception {
         MessageEnvelope env = mapper.readValue(rawMessage, MessageEnvelope.class);
+        if (inbox.existsById(env.messageId())) {
+            return;
+        }
+        inbox.save(new InboxMessageEntity(env.messageId()));
         switch (env.type()) {
             case "ModelValidated" -> {
                 ModelValidated reply = mapper.readValue(env.payload(), ModelValidated.class);

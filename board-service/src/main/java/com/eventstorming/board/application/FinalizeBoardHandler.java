@@ -6,6 +6,7 @@ import com.eventstorming.board.domain.BoardRepository;
 import com.eventstorming.contracts.BoardSnapshot;
 import com.eventstorming.contracts.SagaMessages.GenerateExport;
 import com.eventstorming.contracts.SagaMessages.ValidateModel;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ public class FinalizeBoardHandler {
         this.publisher = publisher;
     }
 
+    @Transactional
     public String start(String boardId) {
         Board board = requireBoard(boardId);
         board.lock();
@@ -33,6 +35,7 @@ public class FinalizeBoardHandler {
         return sagaId;
     }
 
+    @Transactional
     public void onModelValidated(String sagaId) {
         FinalizeBoardProcess saga = requireSaga(sagaId);
         saga.onModelValidated();
@@ -43,6 +46,7 @@ public class FinalizeBoardHandler {
         publisher.publish("saga.export.cmd", sagaId, "GenerateExport", board.id(), new GenerateExport(sagaId, snapshot));
     }
 
+    @Transactional
     public void onExportGenerated(String sagaId) {
         FinalizeBoardProcess saga = requireSaga(sagaId);
         saga.onExportGenerated();
@@ -54,6 +58,7 @@ public class FinalizeBoardHandler {
         publishBoardEvents(board);
     }
 
+    @Transactional
     public void onFailed(String sagaId, String reason) {
         FinalizeBoardProcess saga = requireSaga(sagaId);
         saga.onFailed(reason);

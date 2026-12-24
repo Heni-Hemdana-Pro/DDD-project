@@ -3,6 +3,7 @@ package com.eventstorming.board.application;
 import com.eventstorming.board.domain.Board;
 import com.eventstorming.board.domain.BoardEvent;
 import com.eventstorming.board.domain.BoardRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -17,12 +18,14 @@ public class BoardCommandHandler {
         this.publisher = publisher;
     }
 
+    @Transactional
     public Board createBoard(String name) {
         Board board = Board.create(UUID.randomUUID().toString(), name);
         saveAndPublish(board);
         return board;
     }
 
+    @Transactional
     public String addNote(String boardId, Board.NoteKind kind, String text) {
         Board board = requireBoard(boardId);
         String noteId = UUID.randomUUID().toString();
@@ -31,6 +34,7 @@ public class BoardCommandHandler {
         return noteId;
     }
 
+    @Transactional
     public void linkNotes(String boardId, String fromNoteId, String toNoteId) {
         Board board = requireBoard(boardId);
         board.linkNotes(fromNoteId, toNoteId);

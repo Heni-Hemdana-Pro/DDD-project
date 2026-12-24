@@ -20,3 +20,10 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+board:
+  outbox:
+    poll-interval-ms: 1000
+    batch-size: 20
+    lease-ms: 300000
+    send-timeout-ms: 10000

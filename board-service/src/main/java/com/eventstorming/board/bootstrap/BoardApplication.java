@@ -12,8 +12,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = "com.eventstorming.board")
+@EnableScheduling
 @EntityScan("com.eventstorming.board.adapter.persistence")
 @EnableJpaRepositories("com.eventstorming.board.adapter.persistence")
 @OpenAPIDefinition(info = @Info(
