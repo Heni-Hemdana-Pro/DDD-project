@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Event Storming
+    orgId: 1
+    folder: Event Storming
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

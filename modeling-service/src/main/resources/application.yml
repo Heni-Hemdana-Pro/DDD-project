@@ -2,6 +2,8 @@ server:
   port: 8082
 
 spring:
+  application:
+    name: modeling-service
   datasource:
     url: jdbc:h2:mem:modelingdb
     driver-class-name: org.h2.Driver
@@ -11,6 +13,10 @@ spring:
     hibernate:
       ddl-auto: update
   kafka:
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
     bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -20,3 +26,21 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
